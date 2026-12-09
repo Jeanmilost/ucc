@@ -151,7 +151,7 @@ CSR_SceneContext             g_SceneContext;
 CSR_ArcBall                  g_Arcball;
 ALCdevice*                   g_pOpenALDevice   = 0;
 ALCcontext*                  g_pOpenALContext  = 0;
-CSR_IQM*                     g_pPlayerModel    = 0;
+CSR_MDL*                     g_pPlayerModel    = 0;
 CSR_Mesh*                    g_pTowerMesh      = 0;
 CSR_Collider*                g_pPlayerCollider = 0;
 CSR_Sound*                   g_pFootstepsSound = 0;
@@ -478,15 +478,15 @@ void on_GLES2_Init(int view_w, int view_h)
     g_pPlayerModel = csrMDLOpen(MDL_FILE, 0, &vertexFormat, &vertexCulling, &material, 0, OnApplySkin, OnDeleteTexture);
 
     // build the player model matrix
-    BuildModelMatrix(&g_PlayerMatrix,         0);
-    BuildModelMatrix(&g_PlayerColliderMatrix, 1);
+    BuildModelMatrix(&g_PlayerMatrix, 0);
+    csrMat4Identity(&g_PlayerColliderMatrix);
 
     // create the player collider
     g_pPlayerCollider               = csrColliderCreate();
     g_pPlayerCollider->m_State      = CSR_CS_Dynamic;
-    g_pPlayerCollider->m_Pos.m_X    = g_xPos;
-    g_pPlayerCollider->m_Pos.m_Y    = g_yPos;
-    g_pPlayerCollider->m_Pos.m_Z    = g_zPos;
+    g_pPlayerCollider->m_Pos.m_X    = g_PlayerMatrix.m_Table[3][0];
+    g_pPlayerCollider->m_Pos.m_Y    = g_PlayerMatrix.m_Table[3][1];
+    g_pPlayerCollider->m_Pos.m_Z    = g_PlayerMatrix.m_Table[3][2];
     g_pPlayerCollider->m_Radius     = 0.15f;
     g_pPlayerCollider->m_TopY       = 0.15f;
     g_pPlayerCollider->m_BottomY    = 0.0f;
@@ -751,8 +751,7 @@ void on_GLES2_Update(float timeStep_sec)
         csrSoundStop(g_pFootstepsSound);
 
     // rebuild the model matrix
-    BuildModelMatrix(&g_PlayerMatrix,         0);
-    BuildModelMatrix(&g_PlayerColliderMatrix, 1);
+    BuildModelMatrix(&g_PlayerMatrix, 0);
 
     // update player collider position
     g_pPlayerCollider->m_Pos.m_X = g_xPos - (g_Distance * sinf(g_Angle));
